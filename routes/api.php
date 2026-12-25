@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\RateController;
 // Route::get('/user', function (Request $request) {
 //     return $request->user();
 // })->middleware('auth:sanctum');
@@ -29,7 +30,7 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::apiResource('categories', CategoryController::class);
-
+     Route::get('/rates', [RateController::class, 'index']);
    
 
     Route::post('/register', [AuthController::class, 'register']);
