@@ -20,7 +20,9 @@ class UpdateProductRequest extends FormRequest
 
             'name' => 'sometimes|required|string|max:255',
 
-            'slug' => 'sometimes|required|string|max:255|unique:products,slug,' . $product->id,
+       
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'slug' => 'sometimes|required|string|max:255|unique:products,slug,' . $this->route('product')?->id,
 
             'description' => 'sometimes|nullable|string',
 

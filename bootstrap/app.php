@@ -61,11 +61,9 @@ return Application::configure(basePath: dirname(__DIR__))
             $response = [
                 'success' => false,
                 'message' => $message,
+                'data' => null,
+                'errors' => $e instanceof ValidationException ? $e->errors() : null,
             ];
-
-            if ($e instanceof ValidationException) {
-                $response['errors'] = $e->errors();
-            }
 
             return response()->json($response, $status);
         });

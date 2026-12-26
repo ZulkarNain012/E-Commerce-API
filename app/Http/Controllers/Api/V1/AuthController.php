@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\LoginRequest;
+use App\Http\Traits\ApiResponse;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
@@ -16,6 +17,8 @@ use App\Http\Requests\ChangePasswordRequest;
 
 class AuthController extends Controller
 {
+    use ApiResponse;
+
     public function register(RegisterRequest $request): JsonResponse
     {
         $data = $request->validated();
@@ -24,13 +27,11 @@ class AuthController extends Controller
 
         $user = User::create($data);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Registration successful',
-            'data' => [
-                'user' => new UserResource($user),
-            ],
-        ], 201);
+        return $this->successResponse(
+            ['user' => new UserResource($user)],
+            'Registration successful',
+            201
+        );
     }
 
     public function login(LoginRequest $request): JsonResponse
@@ -41,23 +42,19 @@ class AuthController extends Controller
             ->first();
 
         if (!$user || !Hash::check($credentials['password'], $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password.',
-            ], 401);
+            return $this->errorResponse('Invalid email or password.', null, 401);
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
-       return response()->json([
-            'success' => true,
-            'message' => 'Login successful',
-            'data' => [
+        return $this->successResponse(
+            [
                 'user' => new UserResource($user),
                 'token' => $token,
                 'token_type' => 'Bearer',
             ],
-        ], 200);
+            'Login successful'
+        );
     }
 
 
@@ -65,22 +62,16 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Logout successful',
-        ], 200);
+        return $this->successResponse(null, 'Logout successful');
     }
 
 
     public function me(Request $request): JsonResponse
     {
-        return response()->json([
-            'success' => true,
-            'message' => 'User fetched successfully',
-            'data' => [
-                'user' => new UserResource($request->user()),
-            ],
-        ], 200);
+        return $this->successResponse(
+            ['user' => new UserResource($request->user())],
+            'User fetched successfully'
+        );
     }
 
 
@@ -90,13 +81,10 @@ class AuthController extends Controller
 
         $user->update($request->validated());
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Profile updated successfully',
-            'data' => [
-                'user' => new UserResource($user->fresh()),
-            ],
-        ], 200);
+        return $this->successResponse(
+            ['user' => new UserResource($user->fresh())],
+            'Profile updated successfully'
+        );
     }
 
 
@@ -107,10 +95,7 @@ class AuthController extends Controller
 
         // Verify current password
         if (!Hash::check($request->current_password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Current password is incorrect.',
-            ], 422);
+            return $this->errorResponse('Current password is incorrect.', null, 422);
         }
 
         // Update new password
@@ -121,10 +106,10 @@ class AuthController extends Controller
         // Revoke all existing tokens
         $user->tokens()->delete();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Password changed successfully. Please login again.',
-        ], 200);
+        return $this->successResponse(
+            null,
+            'Password changed successfully. Please login again.'
+        );
     }
 
 

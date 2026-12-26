@@ -12,7 +12,8 @@ class ProductResource extends JsonResource
      *
      * @return array<string, mixed>
      */
-     public function toArray(Request $request): array
+    
+    public function toArray(Request $request): array
     {
         return [
             'id' => $this->id,
@@ -24,9 +25,14 @@ class ProductResource extends JsonResource
             'quantity' => $this->quantity,
             'is_active' => $this->is_active,
 
-                'category' => new CategoryResource(
+            'image_url' => $this->image_url
+                ? asset('storage/' . $this->image_url)
+                : null,
+
+            'category' => new CategoryResource(
                 $this->whenLoaded('category')
             ),
         ];
     }
+
 }
